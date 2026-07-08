@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Skill(run)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173/)",
+      "Bash(curl *)",
+      "Bash(lsof -iTCP -sTCP:LISTEN -n)",
+      "Bash(xargs -I{} dirname {})",
+      "Bash(xargs -I{} bash -c 'ls \"{}\" | grep -l \"eduhub\\\\|edu_hub\\\\|eduhub\" 2>/dev/null && echo \"{}\"')",
+      "Bash(lsof -iTCP:5173 -sTCP:LISTEN -n)",
+      "Bash(npm install *)"
+    ]
+  }
+}
