@@ -2,7 +2,7 @@ import axiosInstance from './Axiosinstance'
 import axios from 'axios'
 
 const publicAxios = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:7080/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:7081/api',
   headers: { 'Content-Type': 'application/json' },
 })
 
