@@ -1,10 +1,7 @@
-import React, { useEffect } from 'react'
-import { initTelegram } from './telegram'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { Toaster } from 'react-hot-toast'
-import { ThemeProvider } from './context/ThemeContext'
-import { AuthProvider, useAuth } from './context/AuthContext'
-import { AppProvider } from './context/AppContext'
+
+
+import { Routes, Route, Navigate } from 'react-router-dom'
+
 
 import DashboardLayout from './layouts/DashboardLayout'
 import ProtectedRoute  from './components/ProtectedRoute'
@@ -62,37 +59,4 @@ const AppRoutes = () => (
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 )
-
-const App = () => {
-  useEffect(() => {
-    initTelegram()
-  }, [])
-
-  return (
-    <BrowserRouter>
-    <ThemeProvider>
-      <AuthProvider>
-        <AppProvider>
-          <AppRoutes />
-          <Toaster
-            position="top-center"
-            toastOptions={{
-              duration: 3500,
-              style: {
-                background: 'var(--color-card)',
-                color: 'var(--color-text)',
-                border: '1px solid var(--color-accent)',
-                fontFamily: 'DM Sans, sans-serif',
-                fontSize: 14,
-                borderRadius: 12,
-              },
-            }}
-          />
-        </AppProvider>
-      </AuthProvider>
-    </ThemeProvider>
-    </BrowserRouter>
-  )
-}
-
-export default App
+export default AppRoutes

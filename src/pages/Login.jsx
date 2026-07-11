@@ -8,7 +8,7 @@ import toast from 'react-hot-toast'
 
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
-import { isTelegram, getTelegramUser } from '../telegram'
+
 import { loginSchema, defaultLoginValues } from '../schemas/authSchema'
 
 const inputIconStyle = {
@@ -36,14 +36,7 @@ const Login = () => {
   })
 
   // Telegram orqali avtomatik kirish
-  useEffect(() => {
-    if (!isTelegram()) return
-    const tgUser = getTelegramUser()
-    if (!tgUser?.id) return
-    // Telegram orqali kirish — username/photo_url ni ko'rsatamiz, lekin parolsiz login
-    // backend tayyor bo'lganda shu yerga telegram auth endpointi qo'shiladi
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  
 
   const redirectByRole = (role) => {
     if (role === 'admin') return navigate('/admin/dashboard')
