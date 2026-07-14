@@ -333,6 +333,16 @@ export const AppProvider = ({ children }) => {
   }
 
   // ── Admin: foydalanuvchi bloklash ────────────────────
+  const createUser = async (payload) => {
+    try {
+      const res = await api.adminCreateUser(payload)
+      await fetchAdminUsers()
+      return { success: true, data: res.user || res }
+    } catch (e) {
+      return { error: e.data?.error || e.data?.detail || "Foydalanuvchi yaratib bo'lmadi" }
+    }
+  }
+
   const blockUser = async (userId) => {
     try {
       await api.adminBlockUser(userId, 'block')
@@ -403,7 +413,7 @@ export const AppProvider = ({ children }) => {
       fetchAdminUsers, fetchAdminStats,
       // actions
       watchLesson, getLessonTest, submitLessonTest,
-      blockUser, unblockUser,
+      blockUser, unblockUser, createUser,
       addTest, deleteTest, saveScore,
       submitPayment,
       getMessages, sendMessage,

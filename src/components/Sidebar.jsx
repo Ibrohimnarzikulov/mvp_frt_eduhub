@@ -5,7 +5,7 @@ import {
   LayoutDashboard, MessageSquare, Trophy, Video, CreditCard,
   Users, ClipboardList, BarChart2, BookOpen, CheckSquare,
   Star, Calendar, ChevronLeft, ChevronRight, LogOut, GraduationCap,
-  PenLine, Award, PanelLeftClose,
+  PenLine, Award, PanelLeftClose, UserPlus,
 } from 'lucide-react'
 
 const getInitials = (name) => {
@@ -28,6 +28,7 @@ const navByRole = {
     { to: '/chat',            icon: <MessageSquare size={18} />,   label: 'Chat' },
     { to: '/leaderboard',     icon: <Trophy size={18} />,          label: 'Reyting' },
     { to: '/admin/dashboard', icon: <Users size={18} />,           label: 'Foydalanuvchilar' },
+    { to: '/admin/create-teacher', icon: <UserPlus size={18} />,   label: "O'qituvchi qo'shish" },
   ],
   teacher: [
     { to: '/dashboard',         icon: <LayoutDashboard size={18} />, label: 'Dashboard',    highlight: '#ff9500' },
