@@ -5,6 +5,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 
 import DashboardLayout from './layouts/DashboardLayout'
 import ProtectedRoute  from './components/ProtectedRoute'
+import { useAuth }     from './context/AuthContext'
 
 import Landing          from './pages/Landing'
 import Login            from './pages/Login'
