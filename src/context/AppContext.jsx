@@ -10,13 +10,17 @@ export const AppProvider = ({ children }) => {
 
   // ── State ────────────────────────────────────────────
   const [courses,       setCourses]       = useState([])
+  const [coursesLoaded, setCoursesLoaded] = useState(false)
   const [allUsers,      setAllUsers]      = useState([])
   const [allTests,      setAllTests]      = useState([])
+  const [testsLoaded,   setTestsLoaded]   = useState(false)
   const [allScores,     setAllScores]     = useState([])
   const [myScores,      setMyScores]      = useState([])
   const [subjects,      setSubjects]      = useState([])
   const [circles,       setCircles]       = useState([])
   const [assignments,   setAssignments]   = useState([])
+  // Bo'lim API'dan javob qaytarganini bildiradi (bo'sh ro'yxat ham "yuklangan").
+  const [schoolLoaded,  setSchoolLoaded]  = useState(false)
   const [leaderboard,   setLeaderboard]   = useState([])
   const [conversations, setConversations] = useState([])
   const [myPayments,    setMyPayments]    = useState([])
@@ -32,6 +36,8 @@ export const AppProvider = ({ children }) => {
       setCourses(Array.isArray(data) ? data : (data?.results || []))
     } catch (e) {
       if (!e.silent) console.error('Kurslar yuklanmadi:', e)
+    } finally {
+      setCoursesLoaded(true)
     }
   }, [user])
 
@@ -53,6 +59,8 @@ export const AppProvider = ({ children }) => {
       setAllTests(Array.isArray(data) ? data : (data?.results || []))
     } catch (e) {
       if (!e.silent) console.error('Testlar yuklanmadi:', e)
+    } finally {
+      setTestsLoaded(true)
     }
   }, [user])
 
@@ -140,6 +148,8 @@ export const AppProvider = ({ children }) => {
       setSubjects(Array.isArray(data) ? data : (data?.results || []))
     } catch (e) {
       console.error('Fanlar yuklanmadi:', e)
+    } finally {
+      setSchoolLoaded(true)
     }
   }, [user])
 
@@ -406,6 +416,7 @@ export const AppProvider = ({ children }) => {
       subjects, circles, assignments, leaderboard,
       conversations, myPayments,
       dailyLimit, adminStats, appLoading,
+      schoolLoaded, coursesLoaded, testsLoaded,
       // fetchers
       fetchCourses, fetchDailyLimit, fetchTests, fetchMyScores, fetchAllScores,
       fetchSubjects, fetchCircles, fetchAssignments, fetchLeaderboard,

@@ -2,7 +2,7 @@ import axiosInstance from './Axiosinstance'
 import axios from 'axios'
 
 const publicAxios = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://158.220.112.6:7081/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://158.220.112.6:2343/api',
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -20,12 +20,14 @@ publicAxios.interceptors.response.use(
 
 export const api = {
   // ── Auth (token shart emas) ──────────────────────────
-  login:    (data) => publicAxios.post('/auth/login/', data),
-  register: (data) => publicAxios.post('/auth/register/', data),
+  login:        (data)    => publicAxios.post('/auth/login/', data),
+  register:     (data)    => publicAxios.post('/auth/register/', data),
+  refreshToken: (refresh) => publicAxios.post('/auth/token/refresh/', { refresh }),
 
   // ── Auth (token kerak) ───────────────────────────────
   getProfile:     ()     => axiosInstance.get('/auth/profile/'),
-  updateProfile:  (data) => axiosInstance.patch('/auth/profile/', data),
+  updateProfile:  (data) => axiosInstance.patch('/auth/profile/', data,
+    data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined),
   changePassword: (data) => axiosInstance.post('/auth/password/change/', data),
 
   // ── Kurslar (IT) ─────────────────────────────────────
@@ -66,11 +68,15 @@ export const api = {
 
   // ── Admin ────────────────────────────────────────────
   adminGetUsers:       ()                 => axiosInstance.get('/auth/admin/users/'),
+  adminGetUser:        (id)               => axiosInstance.get(`/auth/admin/users/${id}/`),
   adminCreateUser:     (data)             => axiosInstance.post('/auth/admin/users/create/', data),
+  adminUpdateUser:     (id, data)         => axiosInstance.post(`/auth/admin/users/${id}/update/`, data),
   adminBlockUser:      (id, action)       => axiosInstance.post(`/auth/admin/users/${id}/block/`, { action }),
   adminGetPayments:    (status)           => axiosInstance.get('/payments/admin/', { params: { status: status || 'pending' } }),
   adminPaymentAction:  (id, action, note) => axiosInstance.post(`/payments/admin/${id}/action/`, { action, note }),
   adminGetLessonTest:  (lessonId)         => axiosInstance.get(`/courses/admin/lessons/${lessonId}/test/`),
   adminSaveLessonTest: (lessonId, data)   => axiosInstance.post(`/courses/admin/lessons/${lessonId}/test/`, data),
-  adminGetStats:       ()                 => axiosInstance.get('/admin/stats/'),
+  adminGetCourses:     ()                 => axiosInstance.get('/courses/admin/'),
+  adminGetProgress:    ()                 => axiosInstance.get('/courses/admin/progress/'),
+  adminGetStats:       ()                 => axiosInstance.get('/auth/admin/stats/'),
 }

@@ -4,10 +4,11 @@ import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import { CheckCircle, Circle, Clock, ChevronRight, Play, Loader2, Lock } from 'lucide-react'
 import toast from 'react-hot-toast'
+import EmptyState from '../components/EmptyState'
 
 const VideoLessons = () => {
   const { user }           = useAuth()
-  const { courses, fetchCourses, watchLesson, watchedLessons, dailyLimit } = useApp()
+  const { courses, coursesLoaded, fetchCourses, watchLesson, watchedLessons, dailyLimit } = useApp()
   const [searchParams]     = useSearchParams()
 
   const initCourse = Number(searchParams.get('idx') || 0)
@@ -34,11 +35,19 @@ const VideoLessons = () => {
 
   useEffect(() => { setActiveLessonIdx(0) }, [activeCourse])
 
-  if (!courses.length) {
+  if (!coursesLoaded) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300, flexDirection: 'column', gap: 12 }}>
         <Loader2 size={32} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
         <p style={{ color: 'var(--color-text-muted)' }}>Kurslar yuklanmoqda...</p>
+      </div>
+    )
+  }
+
+  if (!courses.length) {
+    return (
+      <div className="fade-in" style={{ maxWidth: 640, margin: '40px auto' }}>
+        <EmptyState icon="🎬" title="Hozircha video darslar yo'q" />
       </div>
     )
   }

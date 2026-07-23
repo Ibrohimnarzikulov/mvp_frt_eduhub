@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useApp } from '../context/AppContext'
 import { Loader2 } from 'lucide-react'
 import TestModal from '../components/TestModal'
+import EmptyState from '../components/EmptyState'
 
 const statusMeta = {
   submitted: { label: 'Topshirildi',  color: 'var(--color-accent)' },
@@ -12,9 +13,9 @@ const statusMeta = {
 }
 
 const School = () => {
-  const { 
-    subjects, circles, assignments, allTests, myScores,
-    fetchSubjects, fetchCircles, fetchAssignments, fetchTests, submitLessonTest 
+  const {
+    subjects, circles, assignments, allTests, myScores, schoolLoaded,
+    fetchSubjects, fetchCircles, fetchAssignments, fetchTests, submitLessonTest
   } = useApp()
   const [tab, setTab] = useState('assignments')
   const [activeTest, setActiveTest] = useState(null)
@@ -31,7 +32,9 @@ const School = () => {
     return allTests.filter(t => t.type === 'School' || t.type === 'school')
   }, [allTests])
 
-  const loading = !subjects.length && !circles.length && !assignments.length
+  // API javob bergunicha "yuklanmoqda" ko'rsatamiz. Javob bo'sh bo'lsa
+  // (schoolLoaded=true), EmptyState orqali "tez orada" xabari chiqadi.
+  const loading = !schoolLoaded
 
   if (loading) {
     return (
@@ -79,9 +82,7 @@ const School = () => {
       {/* Assignments tab */}
       {tab === 'assignments' && (
         subjectsWithAssignments.length === 0 ? (
-          <div className="edu-card" style={{ textAlign: 'center', padding: 40 }}>
-            <p style={{ color: 'var(--color-text-muted)' }}>Hozircha fanlar yo'q</p>
-          </div>
+          <EmptyState icon="📘" title="Hozircha fanlar yo'q" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {subjectsWithAssignments.map(subject => (
@@ -138,9 +139,7 @@ const School = () => {
             Bugun va avvalgi nazorat testlari
           </p>
           {schoolTests.length === 0 ? (
-            <div className="edu-card" style={{ textAlign: 'center', padding: 40 }}>
-              <p style={{ color: 'var(--color-text-muted)' }}>Hozircha nazorat testlari mavjud emas</p>
-            </div>
+            <EmptyState icon="📝" title="Hozircha nazorat testlari mavjud emas" />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {schoolTests.map(t => {
@@ -181,9 +180,7 @@ const School = () => {
       {/* Circles tab */}
       {tab === 'circles' && (
         circles.length === 0 ? (
-          <div className="edu-card" style={{ textAlign: 'center', padding: 40 }}>
-            <p style={{ color: 'var(--color-text-muted)' }}>Hozircha to'garaklar yo'q</p>
-          </div>
+          <EmptyState icon="🎯" title="Hozircha to'garaklar yo'q" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {circles.map(c => (

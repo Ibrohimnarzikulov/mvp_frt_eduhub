@@ -123,7 +123,7 @@ const Leaderboard = () => {
             <tbody>
               {full.length === 0 && (
                 <tr><td colSpan={5} style={{ padding: 32, textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                  Hozircha ma'lumot yo'q
+                  Hozircha reyting bo'sh — test topshirilgach, natijalar shu yerda ko'rinadi.
                 </td></tr>
               )}
               {full.map((u, i) => {

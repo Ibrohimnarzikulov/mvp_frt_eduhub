@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { Loader2 } from 'lucide-react'
 import TestModal from '../components/TestModal'
+import EmptyState from '../components/EmptyState'
 
 const Programming = () => {
-  const { courses, allTests, myScores, fetchCourses, fetchTests, submitLessonTest } = useApp()
+  const { courses, allTests, myScores, coursesLoaded, testsLoaded, fetchCourses, fetchTests, submitLessonTest } = useApp()
   const navigate = useNavigate()
   const [activeTest, setActiveTest] = useState(null)
 
@@ -16,13 +17,14 @@ const Programming = () => {
 
   // Faqat IT kurslarni ko'rsatamiz
   const itCourses = courses.filter(c => !c.type || c.type === 'IT' || c.type === 'it')
-  
+
   // IT testlarini filtrlash
   const itTests = useMemo(() => {
     return allTests.filter(t => t.type === 'IT' || t.type === 'it')
   }, [allTests])
 
-  if (courses.length === 0) {
+  // Faqat API hali javob bermagan bo'lsa "yuklanmoqda" ko'rsatamiz.
+  if (!coursesLoaded) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300, flexDirection: 'column', gap: 12 }}>
         <Loader2 size={32} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
@@ -56,9 +58,7 @@ const Programming = () => {
           IT Yo'nalishlari
         </h2>
         {itCourses.length === 0 ? (
-          <div className="edu-card" style={{ textAlign: 'center', padding: 40 }}>
-            <p style={{ color: 'var(--color-text-muted)' }}>Hozircha IT kurslar yo'q</p>
-          </div>
+          <EmptyState icon="💻" title="Hozircha IT kurslar yo'q" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {itCourses.map((t, idx) => {
@@ -124,9 +124,7 @@ const Programming = () => {
           📝 Bilimni sinash (IT Tests)
         </h2>
         {itTests.length === 0 ? (
-          <div className="edu-card" style={{ textAlign: 'center', padding: 40 }}>
-            <p style={{ color: 'var(--color-text-muted)' }}>Hozircha IT testlar yo'q</p>
-          </div>
+          <EmptyState icon="📝" title="Hozircha IT testlar yo'q" />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {itTests.map(t => {

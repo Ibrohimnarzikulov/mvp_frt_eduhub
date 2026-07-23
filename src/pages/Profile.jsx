@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Camera, Loader2 } from 'lucide-react'
 import toast, { Toaster } from 'react-hot-toast'
 
 const getInitials = (name) => {
@@ -32,6 +32,32 @@ const Profile = () => {
     grade:    user?.grade    || '',
   })
   const [saving, setSaving] = useState(false)
+
+  // Avatar (rasm) yuklash
+  const fileInputRef = useRef(null)
+  const [avatarUploading, setAvatarUploading] = useState(false)
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      toast.error('Faqat rasm fayli yuklang')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Rasm hajmi 5 MB dan oshmasligi kerak")
+      return
+    }
+    setAvatarUploading(true)
+    const result = await updateProfile({ avatar: file })
+    setAvatarUploading(false)
+    if (result.success) {
+      toast.success('Rasm yangilandi ✅')
+    } else {
+      toast.error(result.error || "Rasmni yuklab bo'lmadi")
+    }
+    e.target.value = '' // bir xil faylni qayta tanlash mumkin bo'lsin
+  }
 
   // Password change state
   const [currentPass, setCurrentPass] = useState('')
@@ -95,8 +121,35 @@ const Profile = () => {
 
         {/* Avatar + info stack/side by side */}
         <div className="flex flex-col md:flex-row items-center md:items-center gap-6 md:gap-10">
-          <div className="w-24 h-24 md:w-32 md:h-32 rounded-3xl flex-shrink-0 bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-4xl md:text-5xl font-extrabold text-white font-syne shadow-xl shadow-accent/30">
-            {getInitials(user?.fullName)}
+          <div className="relative flex-shrink-0">
+            <div className="w-24 h-24 md:w-32 md:h-32 rounded-3xl overflow-hidden bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-4xl md:text-5xl font-extrabold text-white font-syne shadow-xl shadow-accent/30">
+              {user?.avatarUrl ? (
+                <img src={user.avatarUrl} alt={user?.fullName || user?.username}
+                  className="w-full h-full object-cover" />
+              ) : (
+                getInitials(user?.fullName)
+              )}
+            </div>
+            {/* Rasm yuklash tugmasi */}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={avatarUploading}
+              title="Rasmni o'zgartirish"
+              className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-accent border-2 flex items-center justify-center text-white shadow-lg hover:scale-105 transition-transform disabled:opacity-60"
+              style={{ borderColor: 'var(--color-surface)' }}
+            >
+              {avatarUploading
+                ? <Loader2 size={16} className="animate-spin" />
+                : <Camera size={16} />}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleAvatarChange}
+              style={{ display: 'none' }}
+            />
           </div>
           <div className="text-center md:text-left">
             <h1 className="text-3xl md:text-5xl font-extrabold font-syne text-text mb-2">
