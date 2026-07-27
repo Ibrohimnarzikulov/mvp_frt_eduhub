@@ -5,8 +5,14 @@ import {
   LayoutDashboard, MessageSquare, Trophy, Video, CreditCard,
   Users, ClipboardList, BarChart2, BookOpen, CheckSquare,
   Star, Calendar, ChevronLeft, ChevronRight, LogOut, GraduationCap,
-  PenLine, Award, PanelLeftClose, UserPlus,
+  PenLine, Award, PanelLeftClose, UserPlus, Shield, ExternalLink,
 } from 'lucide-react'
+
+// Django admin panel manzili — API bazasidan olinadi (".../api" → ".../admin/"),
+// shunda server yoki port o'zgarsa havola ham o'zi to'g'rilanadi.
+const DJANGO_ADMIN_URL =
+  (import.meta.env.VITE_API_URL || 'http://158.220.112.6:2343/api')
+    .replace(/\/api\/?$/, '') + '/admin/'
 
 const getInitials = (name) => {
   if (!name) return '?'
@@ -29,6 +35,7 @@ const navByRole = {
     { to: '/leaderboard',     icon: <Trophy size={18} />,          label: 'Reyting' },
     { to: '/admin/dashboard', icon: <Users size={18} />,           label: 'Foydalanuvchilar' },
     { to: '/admin/create-teacher', icon: <UserPlus size={18} />,   label: "O'qituvchi qo'shish" },
+    { href: DJANGO_ADMIN_URL, icon: <Shield size={18} />,          label: 'Django admin', external: true },
   ],
   teacher: [
     { to: '/dashboard',         icon: <LayoutDashboard size={18} />, label: 'Dashboard',    highlight: '#ff9500' },
@@ -124,35 +131,61 @@ const Sidebar = () => {
       </div>
 
       <nav style={{ flex: 1, padding: '12px 8px', overflowY: 'auto', overflowX: 'hidden' }}>
-        {navItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/dashboard'}
-            style={({ isActive }) => ({
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: collapsed ? '10px 13px' : '10px 14px',
-              borderRadius: 10,
-              marginBottom: 4,
-              textDecoration: 'none',
-              color: isActive ? '#fff' : (item.highlight || 'var(--color-text-muted)'),
-              background: isActive ? (item.highlight || 'var(--color-accent)') : 'transparent',
-              fontWeight: isActive ? 700 : (item.highlight ? 600 : 500),
-              fontFamily: 'DM Sans, sans-serif',
-              fontSize: 14,
-              boxShadow: isActive ? `0 4px 15px ${item.highlight ? item.highlight + '55' : 'rgba(34,197,94,0.3)'}` : 'none',
-              transition: 'all 0.2s ease',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-            })}
-            title={collapsed ? item.label : undefined}
-          >
-            <span style={{ flexShrink: 0 }}>{item.icon}</span>
-            {!collapsed && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>}
-          </NavLink>
-        ))}
+        {navItems.map((item) => {
+          const itemStyle = (isActive) => ({
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            padding: collapsed ? '10px 13px' : '10px 14px',
+            borderRadius: 10,
+            marginBottom: 4,
+            textDecoration: 'none',
+            color: isActive ? '#fff' : (item.highlight || 'var(--color-text-muted)'),
+            background: isActive ? (item.highlight || 'var(--color-accent)') : 'transparent',
+            fontWeight: isActive ? 700 : (item.highlight ? 600 : 500),
+            fontFamily: 'DM Sans, sans-serif',
+            fontSize: 14,
+            boxShadow: isActive ? `0 4px 15px ${item.highlight ? item.highlight + '55' : 'rgba(34,197,94,0.3)'}` : 'none',
+            transition: 'all 0.2s ease',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+          })
+
+          // Tashqi havola (Django admin) — router emas, yangi tabda ochiladi.
+          if (item.external) {
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={itemStyle(false)}
+                title={collapsed ? item.label : undefined}
+              >
+                <span style={{ flexShrink: 0 }}>{item.icon}</span>
+                {!collapsed && (
+                  <>
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>
+                    <ExternalLink size={13} style={{ flexShrink: 0, marginLeft: 'auto', opacity: 0.6 }} />
+                  </>
+                )}
+              </a>
+            )
+          }
+
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/dashboard'}
+              style={({ isActive }) => itemStyle(isActive)}
+              title={collapsed ? item.label : undefined}
+            >
+              <span style={{ flexShrink: 0 }}>{item.icon}</span>
+              {!collapsed && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.label}</span>}
+            </NavLink>
+          )
+        })}
       </nav>
 
       <div style={{

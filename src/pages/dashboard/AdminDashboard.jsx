@@ -2,8 +2,13 @@ import React, { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { Trash2, Lock, Unlock } from 'lucide-react'
+import { Trash2, Lock, Unlock, Shield, ExternalLink } from 'lucide-react'
 import toast from 'react-hot-toast'
+
+// Django admin panel manzili — API bazasidan olinadi (".../api" → ".../admin/").
+const DJANGO_ADMIN_URL =
+  (import.meta.env.VITE_API_URL || 'http://158.220.112.6:2343/api')
+    .replace(/\/api\/?$/, '') + '/admin/'
  
 const roleMeta = {
   admin:   { label: 'Admin',     color: '#3b82f6' },
@@ -65,13 +70,28 @@ const AdminDashboard = () => {
  
   return (
     <div className="space-y-8 fade-in">
-      <div>
-        <h1 className="text-2xl md:text-5xl font-extrabold font-syne text-text mb-1">
-          🛡️ Admin Paneli
-        </h1>
-        <p style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>Platforma boshqaruv paneli</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start', justifyContent: 'space-between' }}>
+        <div>
+          <h1 className="text-2xl md:text-5xl font-extrabold font-syne text-text mb-1">
+            🛡️ Admin Paneli
+          </h1>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>Platforma boshqaruv paneli</p>
+        </div>
+
+        {/* Django admin — kurs, dars, fan va boshqa kontentni to'liq boshqarish uchun */}
+        <a
+          href={DJANGO_ADMIN_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="edu-btn edu-btn-outline"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, whiteSpace: 'nowrap' }}
+        >
+          <Shield size={16} />
+          Django admin
+          <ExternalLink size={13} style={{ opacity: 0.6 }} />
+        </a>
       </div>
- 
+
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
