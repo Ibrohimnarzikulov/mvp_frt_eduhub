@@ -151,7 +151,9 @@ const Payment = () => {
                   return (
                     <tr key={p.id} style={{ borderBottom: '1px solid var(--color-border)' }}>
                       <td style={{ padding: '10px 12px', color: 'var(--color-text-muted)' }}>{date}</td>
-                      <td style={{ padding: '10px 12px', color: 'var(--color-text)', fontWeight: 600 }}>{p.plan_name || p.plan || '—'}</td>
+                      <td style={{ padding: '10px 12px', color: 'var(--color-text)', fontWeight: 600 }}>
+                        {p.kind === 'course' ? `📦 ${p.course_title || 'Kurs'}` : (p.plan_name || p.plan || '—')}
+                      </td>
                       <td style={{ padding: '10px 12px', color: 'var(--color-accent)', fontWeight: 700 }}>
                         {Number(p.amount || 0).toLocaleString()} so'm
                       </td>
@@ -171,7 +173,7 @@ const Payment = () => {
 
       {selectedPlan && (
         <PaymentModal
-          plan={selectedPlan}
+          item={{ kind: 'subscription', plan: selectedPlan.id, name: selectedPlan.name, price: selectedPlan.price }}
           onClose={() => {
             setSelectedPlan(null)
             fetchMyPayments()

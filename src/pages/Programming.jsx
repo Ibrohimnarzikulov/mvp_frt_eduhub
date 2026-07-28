@@ -1,14 +1,16 @@
 import React, { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Lock } from 'lucide-react'
 import TestModal from '../components/TestModal'
 import EmptyState from '../components/EmptyState'
+import PaymentModal from '../components/PaymentModal'
 
 const Programming = () => {
   const { courses, allTests, myScores, coursesLoaded, testsLoaded, fetchCourses, fetchTests, submitLessonTest } = useApp()
   const navigate = useNavigate()
   const [activeTest, setActiveTest] = useState(null)
+  const [buyCourse, setBuyCourse] = useState(null)
 
   useEffect(() => {
     fetchCourses()
@@ -63,15 +65,24 @@ const Programming = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {itCourses.map((t, idx) => {
               const lessonsCount = t.lessons?.length || 0
+              const locked = t.requiresPurchase && !t.isPurchased
               return (
                 <div key={t.id || idx} className="edu-card"
                   onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--color-accent)'}
                   onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--color-border)'}
-                  style={{ display: 'flex', flexDirection: 'column' }}
+                  style={{ display: 'flex', flexDirection: 'column', position: 'relative' }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
                     <span style={{ fontSize: 40 }}>{t.icon || '💻'}</span>
-                    {t.level && (
+                    {locked ? (
+                      <span style={{
+                        display: 'flex', alignItems: 'center', gap: 4,
+                        background: 'rgba(245,158,11,0.12)', color: 'var(--color-amber)',
+                        fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999,
+                      }}>
+                        <Lock size={11} /> Qulflangan
+                      </span>
+                    ) : t.level && (
                       <span style={{
                         background: (t.levelColor || 'var(--color-amber)') + '22',
                         color: t.levelColor || 'var(--color-amber)',
@@ -97,20 +108,35 @@ const Programming = () => {
                     </div>
                   )}
 
-                  <div style={{ marginBottom: 14 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                      <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>{lessonsCount} ta dars</span>
-                      <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>0%</span>
-                    </div>
-                    <div style={{ background: 'var(--color-border)', borderRadius: 999, height: 5 }}>
-                      <div style={{ height: '100%', borderRadius: 999, background: 'var(--color-accent)', width: '0%' }} />
-                    </div>
-                  </div>
+                  {locked ? (
+                    <>
+                      <p style={{ fontFamily: 'Syne, sans-serif', fontSize: 22, fontWeight: 800, color: 'var(--color-text)', marginBottom: 14 }}>
+                        {t.price?.toLocaleString()} <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--color-text-muted)' }}>so'm</span>
+                      </p>
+                      <button className="edu-btn edu-btn-accent"
+                        onClick={() => setBuyCourse(t)}
+                        style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>
+                        <Lock size={14} /> Sotib olish
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ marginBottom: 14 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                          <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>{lessonsCount} ta dars</span>
+                          <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>0%</span>
+                        </div>
+                        <div style={{ background: 'var(--color-border)', borderRadius: 999, height: 5 }}>
+                          <div style={{ height: '100%', borderRadius: 999, background: 'var(--color-accent)', width: '0%' }} />
+                        </div>
+                      </div>
 
-                  <button className="edu-btn edu-btn-accent" onClick={() => goToVideos(t.id, idx)}
-                    style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>
-                    Boshlash
-                  </button>
+                      <button className="edu-btn edu-btn-accent" onClick={() => goToVideos(t.id, idx)}
+                        style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>
+                        Boshlash
+                      </button>
+                    </>
+                  )}
                 </div>
               )
             })}
@@ -162,10 +188,20 @@ const Programming = () => {
       </div>
 
       {activeTest && (
-        <TestModal 
-          test={activeTest} 
-          onClose={() => setActiveTest(null)} 
+        <TestModal
+          test={activeTest}
+          onClose={() => setActiveTest(null)}
           onSubmit={handleTestSubmit}
+        />
+      )}
+
+      {buyCourse && (
+        <PaymentModal
+          item={{ kind: 'course', courseId: buyCourse.id, name: buyCourse.title, price: buyCourse.price }}
+          onClose={() => {
+            setBuyCourse(null)
+            fetchCourses()
+          }}
         />
       )}
     </div>
