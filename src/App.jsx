@@ -21,6 +21,7 @@ import AdminDashboard   from './pages/dashboard/AdminDashboard'
 import TeacherDashboard from './pages/dashboard/TeacherDashboard'
 import StudentDashboard from './pages/dashboard/StudentDashboard'
 import CreateTeacher    from './pages/dashboard/CreateTeacher'
+import AdminPayments    from './pages/dashboard/AdminPayments'
 
 // Role-based /dashboard redirect
 const DashboardRedirect = () => {
@@ -54,6 +55,7 @@ const AppRoutes = () => (
       {/* Role-specific dashboards */}
       <Route path="/admin/dashboard"   element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
       <Route path="/admin/create-teacher" element={<ProtectedRoute role="admin"><CreateTeacher /></ProtectedRoute>} />
+      <Route path="/admin/payments" element={<ProtectedRoute role="admin"><AdminPayments /></ProtectedRoute>} />
       <Route path="/teacher/dashboard" element={<ProtectedRoute role="teacher"><TeacherDashboard /></ProtectedRoute>} />
       <Route path="/student/dashboard" element={<ProtectedRoute role="student"><StudentDashboard /></ProtectedRoute>} />
     </Route>

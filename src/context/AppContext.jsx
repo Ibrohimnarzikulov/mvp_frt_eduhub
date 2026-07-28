@@ -24,6 +24,7 @@ export const AppProvider = ({ children }) => {
   const [leaderboard,   setLeaderboard]   = useState([])
   const [conversations, setConversations] = useState([])
   const [myPayments,    setMyPayments]    = useState([])
+  const [adminPayments, setAdminPayments] = useState([])
   const [dailyLimit,    setDailyLimit]    = useState({ watched_count: 0, remaining: 3, limit: 3 })
   const [adminStats,    setAdminStats]    = useState({})
   const [appLoading,    setAppLoading]    = useState(false)
@@ -258,6 +259,36 @@ export const AppProvider = ({ children }) => {
     }
   }, [user])
 
+  const fetchAdminPayments = useCallback(async (status) => {
+    if (!user || user.role !== 'admin') return
+    try {
+      const data = await api.adminGetPayments(status)
+      setAdminPayments(Array.isArray(data) ? data : (data?.results || []))
+    } catch (e) {
+      console.error("To'lovlar yuklanmadi:", e)
+    }
+  }, [user])
+
+  const confirmPayment = async (paymentId, note = '') => {
+    try {
+      await api.adminPaymentAction(paymentId, 'confirm', note)
+      setAdminPayments(prev => prev.filter(p => p.id !== paymentId))
+      return { success: true }
+    } catch (e) {
+      return { error: e.data?.error || "Tasdiqlab bo'lmadi" }
+    }
+  }
+
+  const rejectPayment = async (paymentId, note = '') => {
+    try {
+      await api.adminPaymentAction(paymentId, 'reject', note)
+      setAdminPayments(prev => prev.filter(p => p.id !== paymentId))
+      return { success: true }
+    } catch (e) {
+      return { error: e.data?.error || "Rad etib bo'lmadi" }
+    }
+  }
+
   const fetchAdminStats = useCallback(async () => {
     if (!user || user.role !== 'admin') return
     try {
@@ -414,19 +445,19 @@ export const AppProvider = ({ children }) => {
       // data
       courses, allUsers, allTests, allScores, myScores,
       subjects, circles, assignments, leaderboard,
-      conversations, myPayments,
+      conversations, myPayments, adminPayments,
       dailyLimit, adminStats, appLoading,
       schoolLoaded, coursesLoaded, testsLoaded,
       // fetchers
       fetchCourses, fetchDailyLimit, fetchTests, fetchMyScores, fetchAllScores,
       fetchSubjects, fetchCircles, fetchAssignments, fetchLeaderboard,
       fetchConversations, fetchMyPayments,
-      fetchAdminUsers, fetchAdminStats,
+      fetchAdminUsers, fetchAdminStats, fetchAdminPayments,
       // actions
       watchLesson, getLessonTest, submitLessonTest,
       blockUser, unblockUser, createUser,
       addTest, deleteTest, saveScore,
-      submitPayment,
+      submitPayment, confirmPayment, rejectPayment,
       getMessages, sendMessage,
       getLetter,
       // computed

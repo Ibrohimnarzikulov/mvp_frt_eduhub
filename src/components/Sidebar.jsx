@@ -35,6 +35,7 @@ const navByRole = {
     { to: '/leaderboard',     icon: <Trophy size={18} />,          label: 'Reyting' },
     { to: '/admin/dashboard', icon: <Users size={18} />,           label: 'Foydalanuvchilar' },
     { to: '/admin/create-teacher', icon: <UserPlus size={18} />,   label: "O'qituvchi qo'shish" },
+    { to: '/admin/payments',  icon: <CreditCard size={18} />,      label: "To'lovlar" },
     { href: DJANGO_ADMIN_URL, icon: <Shield size={18} />,          label: 'Django admin', external: true },
   ],
   teacher: [
