@@ -2,31 +2,32 @@ import React, { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
 import PaymentModal from '../components/PaymentModal'
-import { Check, Loader2 } from 'lucide-react'
+import { Check, Loader2, Clock } from 'lucide-react'
 
-// Planlar — kelajakda API dan ham keladi
-const plans = [
+// Obuna muddatlari — hammasida imkoniyat teng, faqat narx/muddat farqi.
+const tiers = [
   {
-    id: 'free',
-    name: 'Free',
-    price: 0,
+    id: 'week',
+    name: '1 hafta',
+    price: 9000,
     color: 'var(--color-text-muted)',
-    features: ['2 ta kurs', 'Basic materiallar', 'Forum kirish', '1-oylik sinov'],
+    features: ['Barcha kurslar', 'Video darslar', 'Cheksiz testlar'],
   },
   {
-    id: 'student',
-    name: 'Student',
-    price: 75000,
+    id: 'month',
+    name: '1 oy',
+    price: 2100,
     color: 'var(--color-accent)',
-    features: ['Barcha kurslar', 'Video darslar', 'Testlar', 'Sertifikatlar'],
-    popular: true,
+    features: ['Barcha kurslar', 'Video darslar', 'Cheksiz testlar', 'Sertifikatlar'],
+    badge: '🔥 MASHHUR',
   },
   {
-    id: 'premium',
-    name: 'Premium',
-    price: 150000,
+    id: 'year',
+    name: '1 yil',
+    price: 50000,
     color: 'var(--color-amber)',
-    features: ['Barcha kurslar', 'Mentor yordam', 'Shaxsiy dars rejasi', "Prioritet qo'llab-quvvatlash"],
+    features: ['Barcha kurslar', 'Video darslar', 'Cheksiz testlar', 'Sertifikatlar'],
+    badge: '💎 QULAY',
   },
 ]
 
@@ -38,10 +39,16 @@ const statusMeta = {
   cancelled: { label: 'Bekor qilindi', color: 'var(--color-danger)' },
 }
 
+const daysLeft = (isoDate) => {
+  if (!isoDate) return null
+  const diff = new Date(isoDate).getTime() - Date.now()
+  return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)))
+}
+
 const Payment = () => {
   const { user } = useAuth()
   const { myPayments, fetchMyPayments } = useApp()
-  const [selectedPlan, setSelectedPlan] = useState(null)
+  const [selectedTier, setSelectedTier] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -52,6 +59,9 @@ const Payment = () => {
       .finally(() => setLoading(false))
   }, [user]) // eslint-disable-line
 
+  const isSubscribed = user?.plan === 'student' || user?.plan === 'premium'
+  const remaining = isSubscribed ? daysLeft(user?.planExpiresAt) : null
+
   return (
     <div className="space-y-8 fade-in">
       <div>
@@ -59,39 +69,59 @@ const Payment = () => {
           💳 To'lov
         </h1>
         <p style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>
-          Tarif rejangizni tanlang va to'lovni amalga oshiring
+          Obuna muddatini tanlang — barchasida imkoniyat bir xil, faqat narx va davomiylik farqlanadi
         </p>
       </div>
 
-      {/* Plans */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
-        {plans.map(plan => (
-          <div key={plan.id} className="edu-card" style={{
+      {/* Faol obuna holati */}
+      {isSubscribed && (
+        <div className="edu-card" style={{
+          display: 'flex', alignItems: 'center', gap: 12,
+          borderColor: 'var(--color-accent)', background: 'rgba(34,197,94,0.06)',
+        }}>
+          <Clock size={20} style={{ color: 'var(--color-accent)', flexShrink: 0 }} />
+          <div>
+            <p style={{ margin: 0, fontWeight: 700, color: 'var(--color-text)', fontSize: 14 }}>
+              Obunangiz faol ✅
+            </p>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--color-text-muted)' }}>
+              {remaining !== null
+                ? `${remaining} kun qoldi${user?.planExpiresAt ? ` (${new Date(user.planExpiresAt).toLocaleDateString('uz-UZ')} gacha)` : ''}`
+                : 'Muddatsiz'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Tiers */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20 }}>
+        {tiers.map(tier => (
+          <div key={tier.id} className="edu-card" style={{
             position: 'relative', overflow: 'hidden',
-            borderColor: plan.popular ? 'var(--color-accent)' : 'var(--color-border)',
-            boxShadow: plan.popular ? '0 0 24px rgba(34,197,94,0.12)' : 'none',
+            borderColor: tier.badge ? tier.color : 'var(--color-border)',
+            boxShadow: tier.badge ? `0 0 24px ${tier.color}22` : 'none',
           }}>
-            {plan.popular && (
+            {tier.badge && (
               <div style={{
                 position: 'absolute', top: 0, right: 0,
-                background: 'var(--color-accent)', color: '#fff',
+                background: tier.color, color: '#fff',
                 fontSize: 10, fontWeight: 700, padding: '4px 14px',
                 borderBottomLeftRadius: 10, fontFamily: 'DM Sans',
               }}>
-                🔥 MASHHUR
+                {tier.badge}
               </div>
             )}
 
-            <p style={{ color: plan.color, fontFamily: 'Syne, sans-serif', fontSize: 18, fontWeight: 800, margin: '0 0 4px' }}>
-              {plan.name}
+            <p style={{ color: tier.color, fontFamily: 'Syne, sans-serif', fontSize: 18, fontWeight: 800, margin: '0 0 4px' }}>
+              {tier.name}
             </p>
             <p style={{ fontFamily: 'Syne, sans-serif', fontSize: 32, fontWeight: 800, color: 'var(--color-text)', margin: '0 0 20px' }}>
-              {plan.price === 0 ? 'Bepul' : `${plan.price.toLocaleString()}`}
-              {plan.price > 0 && <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--color-text-muted)' }}> so'm/oy</span>}
+              {tier.price.toLocaleString()}
+              <span style={{ fontSize: 14, fontWeight: 400, color: 'var(--color-text-muted)' }}> so'm</span>
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 24 }}>
-              {plan.features.map(f => (
+              {tier.features.map(f => (
                 <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Check size={14} color="var(--color-accent)" strokeWidth={3} />
                   <span style={{ fontSize: 14, color: 'var(--color-text-muted)' }}>{f}</span>
@@ -99,24 +129,10 @@ const Payment = () => {
               ))}
             </div>
 
-            {user?.plan === plan.id ? (
-              <div className="edu-btn" style={{
-                background: 'rgba(34,197,94,0.12)', color: 'var(--color-accent)',
-                border: '1px solid var(--color-accent)', width: '100%', justifyContent: 'center',
-                cursor: 'default', fontSize: 13,
-              }}>
-                ✅ Joriy tarif
-              </div>
-            ) : plan.price === 0 ? (
-              <div className="edu-btn edu-btn-outline" style={{ width: '100%', justifyContent: 'center', fontSize: 13, cursor: 'default', opacity: 0.6 }}>
-                Bepul
-              </div>
-            ) : (
-              <button className="edu-btn edu-btn-accent" onClick={() => setSelectedPlan(plan)}
-                style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>
-                Sotib olish
-              </button>
-            )}
+            <button className="edu-btn edu-btn-accent" onClick={() => setSelectedTier(tier)}
+              style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>
+              Sotib olish
+            </button>
           </div>
         ))}
       </div>
@@ -139,7 +155,7 @@ const Payment = () => {
             <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'DM Sans', fontSize: 14 }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
-                  {['Sana', 'Tarif', 'Miqdor', 'Holat'].map(h => (
+                  {['Sana', 'Nima', 'Miqdor', 'Holat'].map(h => (
                     <th key={h} style={{ padding: '8px 12px', textAlign: 'left', color: 'var(--color-text-muted)', fontSize: 12, fontWeight: 600 }}>{h}</th>
                   ))}
                 </tr>
@@ -148,12 +164,13 @@ const Payment = () => {
                 {myPayments.map(p => {
                   const meta = statusMeta[p.status] || statusMeta.pending
                   const date = p.created_at ? new Date(p.created_at).toLocaleDateString('uz-UZ') : '—'
+                  const label = p.kind === 'course'
+                    ? `📦 ${p.course_title || 'Kurs'}`
+                    : (p.duration_name || p.plan_name || p.plan || '—')
                   return (
                     <tr key={p.id} style={{ borderBottom: '1px solid var(--color-border)' }}>
                       <td style={{ padding: '10px 12px', color: 'var(--color-text-muted)' }}>{date}</td>
-                      <td style={{ padding: '10px 12px', color: 'var(--color-text)', fontWeight: 600 }}>
-                        {p.kind === 'course' ? `📦 ${p.course_title || 'Kurs'}` : (p.plan_name || p.plan || '—')}
-                      </td>
+                      <td style={{ padding: '10px 12px', color: 'var(--color-text)', fontWeight: 600 }}>{label}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--color-accent)', fontWeight: 700 }}>
                         {Number(p.amount || 0).toLocaleString()} so'm
                       </td>
@@ -171,11 +188,11 @@ const Payment = () => {
         )}
       </div>
 
-      {selectedPlan && (
+      {selectedTier && (
         <PaymentModal
-          item={{ kind: 'subscription', plan: selectedPlan.id, name: selectedPlan.name, price: selectedPlan.price }}
+          item={{ kind: 'subscription', duration: selectedTier.id, name: selectedTier.name, price: selectedTier.price }}
           onClose={() => {
-            setSelectedPlan(null)
+            setSelectedTier(null)
             fetchMyPayments()
           }}
         />

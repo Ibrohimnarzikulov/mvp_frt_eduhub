@@ -29,7 +29,7 @@ const AdminPayments = () => {
     if (res.error) {
       toast.error(res.error)
     } else {
-      const what = payment.kind === 'course' ? `"${payment.course_title}" kursi` : `${payment.plan_name} tarifi`
+      const what = payment.kind === 'course' ? `"${payment.course_title}" kursi` : `${payment.duration_name} obunasi`
       toast.success(
         action === 'confirm'
           ? `Tasdiqlandi — @${payment.user?.username} endi ${what} egasi`
@@ -92,7 +92,7 @@ const AdminPayments = () => {
                       <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-muted)' }}>@{p.user?.username}</p>
                     </td>
                     <td style={{ padding: '12px 16px', color: 'var(--color-text)' }}>
-                      {p.kind === 'course' ? `📦 ${p.course_title || 'Kurs'}` : (p.plan_name || p.plan)}
+                      {p.kind === 'course' ? `📦 ${p.course_title || 'Kurs'}` : (p.duration_name || p.plan_name || p.plan)}
                     </td>
                     <td style={{ padding: '12px 16px', color: 'var(--color-accent)', fontWeight: 700 }}>
                       {Number(p.amount || 0).toLocaleString()} so'm

@@ -8,7 +8,7 @@ const CARD_NUMBER = '4097 8402 0710 8361'
 
 /**
  * `item` shakli:
- *  - Obuna: { kind: 'subscription', plan: 'student'|'premium', name, price }
+ *  - Obuna: { kind: 'subscription', duration: 'week'|'month'|'year', name, price }
  *  - Kurs:  { kind: 'course', courseId: <id>, name, price }
  */
 const PaymentModal = ({ item, onClose }) => {
@@ -33,7 +33,7 @@ const PaymentModal = ({ item, onClose }) => {
       if (item.kind === 'course') {
         fd.append('course', item.courseId)
       } else {
-        fd.append('plan', item.plan)
+        fd.append('duration', item.duration)
       }
       fd.append('amount', String(item.price))
       fd.append('screenshot', file)

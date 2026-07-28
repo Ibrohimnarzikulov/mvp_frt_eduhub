@@ -37,6 +37,7 @@ export const AuthProvider = ({ children }) => {
     bio:       u.bio || '',
     role:      u.role,
     plan:      u.plan || 'free',
+    planExpiresAt: u.plan_expires_at || null,
     track:     u.track || '',
     grade:     u.grade || '',
     avatarUrl: u.avatar_url || null,
