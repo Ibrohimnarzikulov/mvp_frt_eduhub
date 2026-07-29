@@ -158,28 +158,52 @@ const Programming = () => {
               return (
                 <div key={t.id} className="edu-card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
-                    <span style={{ fontSize: 32 }}>{'🧠'}</span>
-                    <span style={{ 
-                      background: score ? 'rgba(34,197,94,0.12)' : 'rgba(59,130,246,0.12)', 
-                      color: score ? 'var(--color-accent)' : '#3b82f6', 
-                      fontSize: 11, padding: '2px 10px', borderRadius: 999, fontWeight: 700 
-                    }}>
-                      {score ? `Bajarildi: ${score.score}%` : 'Yangi'}
-                    </span>
+                    <span style={{ fontSize: 32 }}>{t.locked ? '🔒' : '🧠'}</span>
+                    {t.locked ? (
+                      <span style={{
+                        display: 'flex', alignItems: 'center', gap: 4,
+                        background: 'rgba(245,158,11,0.12)', color: 'var(--color-amber)',
+                        fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 999,
+                      }}>
+                        <Lock size={11} /> Qulflangan
+                      </span>
+                    ) : (
+                      <span style={{
+                        background: score ? 'rgba(34,197,94,0.12)' : 'rgba(59,130,246,0.12)',
+                        color: score ? 'var(--color-accent)' : '#3b82f6',
+                        fontSize: 11, padding: '2px 10px', borderRadius: 999, fontWeight: 700
+                      }}>
+                        {score ? `Bajarildi: ${score.score}%` : 'Yangi'}
+                      </span>
+                    )}
                   </div>
                   <h3 style={{ fontFamily: 'Syne, sans-serif', fontSize: 17, color: 'var(--color-text)', marginBottom: 4 }}>
                     {t.title}
                   </h3>
-                  <p style={{ color: 'var(--color-text-muted)', fontSize: 12, marginBottom: 14 }}>
-                    {t.subject} • {t.questions?.length || 0} ta savol
-                  </p>
-                  <button 
-                    className={`edu-btn ${score ? 'edu-btn-outline' : 'edu-btn-accent'}`} 
-                    style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}
-                    onClick={() => setActiveTest(t)}
-                  >
-                    {score ? 'Qayta ishlash' : 'Testni boshlash'}
-                  </button>
+                  {t.locked ? (
+                    <p style={{ color: 'var(--color-text-muted)', fontSize: 12, marginBottom: 14 }}>
+                      Siz hali <strong style={{ color: 'var(--color-text)' }}>{t.course_title}</strong> kursini sotib olmadingiz — kursni sotib olgach bu test ochiladi.
+                    </p>
+                  ) : (
+                    <p style={{ color: 'var(--color-text-muted)', fontSize: 12, marginBottom: 14 }}>
+                      {t.subject} • {t.questions?.length || 0} ta savol
+                    </p>
+                  )}
+                  {t.locked ? (
+                    <button className="edu-btn edu-btn-accent"
+                      onClick={() => setBuyCourse({ id: t.course_id, title: t.course_title, price: t.course_price })}
+                      style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}>
+                      <Lock size={14} /> Kursni sotib olish
+                    </button>
+                  ) : (
+                    <button
+                      className={`edu-btn ${score ? 'edu-btn-outline' : 'edu-btn-accent'}`}
+                      style={{ width: '100%', justifyContent: 'center', fontSize: 13 }}
+                      onClick={() => setActiveTest(t)}
+                    >
+                      {score ? 'Qayta ishlash' : 'Testni boshlash'}
+                    </button>
+                  )}
                 </div>
               )
             })}
