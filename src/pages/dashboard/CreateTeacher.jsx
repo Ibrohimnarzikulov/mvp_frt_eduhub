@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { UserPlus, Loader2, Eye, EyeOff, ShieldCheck } from 'lucide-react'
+import Avatar from '../../components/Avatar'
 import toast from 'react-hot-toast'
 
 const roleMeta = {
@@ -129,9 +130,7 @@ const CreateTeacher = () => {
           ) : (
             teachers.map(t => (
               <div key={t.uid} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 20px', borderBottom: '1px solid var(--color-border)' }}>
-                <div style={{ width: 34, height: 34, borderRadius: '50%', background: '#8b5cf622', color: '#8b5cf6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
-                  👨‍🏫
-                </div>
+                <Avatar src={t.avatarUrl} name={t.fullName || t.username} size={34} bg="#8b5cf6" />
                 <div>
                   <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--color-text)' }}>{t.fullName || t.username}</p>
                   <p style={{ margin: 0, fontSize: 11, color: 'var(--color-text-muted)' }}>@{t.username}</p>

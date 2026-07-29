@@ -253,6 +253,7 @@ export const AppProvider = ({ children }) => {
         track:     u.track,
         grade:     u.grade,
         blocked:   u.is_blocked,
+        avatarUrl: u.avatar_url || null,
       })))
     } catch (e) {
       console.error('Foydalanuvchilar yuklanmadi:', e)

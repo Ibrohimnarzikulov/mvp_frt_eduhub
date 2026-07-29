@@ -7,6 +7,7 @@ import {
   Star, Calendar, ChevronLeft, ChevronRight, LogOut, GraduationCap,
   PenLine, Award, PanelLeftClose, UserPlus, Shield, ExternalLink,
 } from 'lucide-react'
+import Avatar from './Avatar'
 
 // Django admin panel manzili — API bazasidan olinadi (".../api" → ".../admin/"),
 // shunda server yoki port o'zgarsa havola ham o'zi to'g'rilanadi.
@@ -230,15 +231,7 @@ const Sidebar = () => {
           padding: collapsed ? '0' : '10px 12px',
           overflow: 'hidden',
         }}>
-          <div style={{
-            width: 36, height: 36, flexShrink: 0,
-            background: 'var(--color-accent)',
-            borderRadius: 10,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 14, fontWeight: 800, color: '#fff',
-          }}>
-            {getInitials(user?.fullName)}
-          </div>
+          <Avatar src={user?.avatarUrl} name={user?.fullName} size={36} />
           {!collapsed && (
             <div style={{ overflow: 'hidden', flex: 1, display: 'flex', flexDirection: 'column' }}>
               <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--color-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

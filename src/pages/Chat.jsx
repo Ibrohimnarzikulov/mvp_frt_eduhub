@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
+import Avatar from '../components/Avatar'
 import { Send, Search, Loader2, ArrowLeft, MessageSquare } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -175,16 +176,14 @@ const Chat = () => {
                 transition: 'background 0.15s ease',
               }}
             >
-              <div style={{
-                width: 44, height: 44, borderRadius: '50%', flexShrink: 0,
-                background: isActive ? 'var(--color-accent)' : 'var(--color-primary)',
-                border: '2px solid var(--color-border)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 14, fontWeight: 700,
-                color: isActive ? '#fff' : 'var(--color-accent)',
-              }}>
-                {getInitials(c.name || c.partner_name || c.partner_username)}
-              </div>
+              <Avatar
+                src={c.partner_avatar_url}
+                name={c.name || c.partner_name || c.partner_username}
+                size={44}
+                bg={isActive ? 'var(--color-accent)' : 'var(--color-primary)'}
+                color={isActive ? '#fff' : 'var(--color-accent)'}
+                style={{ border: '2px solid var(--color-border)' }}
+              />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{
@@ -202,7 +201,7 @@ const Chat = () => {
                   color: 'var(--color-text-muted)',
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                 }}>
-                  {c.last_message || c.lastMsg || 'Xabar yo\'q'}
+                  {c.last_message || c.lastMsg || 'Yangi'}
                 </p>
               </div>
             </button>
@@ -239,14 +238,11 @@ const Chat = () => {
                 <ArrowLeft size={22} />
               </button>
             )}
-            <div style={{
-              width: 38, height: 38, borderRadius: '50%', flexShrink: 0,
-              background: 'var(--color-accent)', display: 'flex',
-              alignItems: 'center', justifyContent: 'center',
-              fontSize: 13, fontWeight: 700, color: '#fff',
-            }}>
-              {getInitials(conv.name || conv.partner_name)}
-            </div>
+            <Avatar
+              src={conv.partner_avatar_url}
+              name={conv.name || conv.partner_name}
+              size={38}
+            />
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{
                 margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--color-text)',

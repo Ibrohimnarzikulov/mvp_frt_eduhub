@@ -3,6 +3,7 @@ import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { Trash2, Lock, Unlock, Shield, ExternalLink, CalendarX } from 'lucide-react'
+import Avatar from '../../components/Avatar'
 import toast from 'react-hot-toast'
 
 // Django admin panel manzili — API bazasidan olinadi (".../api" → ".../admin/").
@@ -162,7 +163,12 @@ const AdminDashboard = () => {
                 const isMe = u.uid === user?.uid
                 return (
                   <tr key={u.uid} style={{ borderBottom: '1px solid var(--color-border)', opacity: u.blocked ? 0.6 : 1 }}>
-                    <td style={{ padding: '10px 16px', color: 'var(--color-text-muted)' }}>@{u.username}</td>
+                    <td style={{ padding: '10px 16px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <Avatar src={u.avatarUrl} name={u.fullName || u.username} size={30} />
+                        <span style={{ color: 'var(--color-text-muted)' }}>@{u.username}</span>
+                      </div>
+                    </td>
                     <td style={{ padding: '10px 16px', color: 'var(--color-text)', fontWeight: 600 }}>{u.fullName || '—'}</td>
                     <td style={{ padding: '10px 16px' }}>
                       <span style={{ background: rm.color + '22', color: rm.color, fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 999 }}>
