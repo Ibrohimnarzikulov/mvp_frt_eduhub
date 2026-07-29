@@ -404,6 +404,16 @@ export const AppProvider = ({ children }) => {
     }
   }
 
+  const cancelSubscription = async (userId) => {
+    try {
+      await api.adminCancelSubscription(userId)
+      setAllUsers(prev => prev.map(u => u.id === userId ? { ...u, plan: 'free' } : u))
+      return { success: true }
+    } catch (err) {
+      return { error: err.data?.error || 'Xatolik' }
+    }
+  }
+
   // ── Baho hisoblash ───────────────────────────────────
   const getLetter = (score) => {
     if (score >= 86) return 'A'
@@ -455,7 +465,7 @@ export const AppProvider = ({ children }) => {
       fetchAdminUsers, fetchAdminStats, fetchAdminPayments,
       // actions
       watchLesson, getLessonTest, submitLessonTest,
-      blockUser, unblockUser, createUser,
+      blockUser, unblockUser, cancelSubscription, createUser,
       addTest, deleteTest, saveScore,
       submitPayment, confirmPayment, rejectPayment,
       getMessages, sendMessage,

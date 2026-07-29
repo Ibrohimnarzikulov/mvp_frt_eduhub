@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useApp } from '../../context/AppContext'
 import { useAuth } from '../../context/AuthContext'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { Trash2, Lock, Unlock, Shield, ExternalLink } from 'lucide-react'
+import { Trash2, Lock, Unlock, Shield, ExternalLink, CalendarX } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 // Django admin panel manzili — API bazasidan olinadi (".../api" → ".../admin/").
@@ -26,7 +26,7 @@ const getLetter = (s) => {
  
 const AdminDashboard = () => {
   const { user }                                           = useAuth()
-  const { allUsers = [], allTests: tests = [], allScores = [], blockUser, unblockUser, deleteTest, appLoading } = useApp()
+  const { allUsers = [], allTests: tests = [], allScores = [], blockUser, unblockUser, cancelSubscription, deleteTest, appLoading } = useApp()
   const [confirmDel, setConfirmDel]                        = useState(null)
  
   // ✅ appLoading tekshiruvi data ishlatilishidan OLDIN bo'lishi kerak
@@ -61,6 +61,12 @@ const AdminDashboard = () => {
       if (isBlocked) { await unblockUser(uid); toast.success("Blok olib tashlandi") }
       else           { await blockUser(uid);   toast.success("Foydalanuvchi bloklandi") }
     } catch { toast.error('Xatolik') }
+  }
+
+  const handleCancelSubscription = async (uid) => {
+    const res = await cancelSubscription(uid)
+    if (res.error) toast.error(res.error)
+    else toast.success('Obuna bekor qilindi')
   }
  
   const handleDeleteTest = async (id) => {
@@ -140,14 +146,14 @@ const AdminDashboard = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'DM Sans', fontSize: 14 }}>
             <thead>
               <tr style={{ background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border)' }}>
-                {['Username', 'Ism', 'Rol', 'Holat', 'Amal'].map(h => (
+                {['Username', 'Ism', 'Rol', 'Holat', 'Tarif', 'Amal'].map(h => (
                   <th key={h} style={{ padding: '10px 16px', textAlign: 'left', color: 'var(--color-text-muted)', fontSize: 12, fontWeight: 600 }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {allUsers.length === 0 && (
-                <tr><td colSpan={5} style={{ padding: 32, textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                <tr><td colSpan={6} style={{ padding: 32, textAlign: 'center', color: 'var(--color-text-muted)' }}>
                   Foydalanuvchilar yo'q
                 </td></tr>
               )}
@@ -173,12 +179,30 @@ const AdminDashboard = () => {
                       </span>
                     </td>
                     <td style={{ padding: '10px 16px' }}>
-                      {!isMe && (
-                        <button onClick={() => handleBlock(u.uid, u.blocked)}
-                          style={{ background: 'none', border: `1px solid ${u.blocked ? 'var(--color-accent)' : 'var(--color-danger)'}`, borderRadius: 8, padding: '5px 12px', cursor: 'pointer', color: u.blocked ? 'var(--color-accent)' : 'var(--color-danger)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
-                          {u.blocked ? <><Unlock size={12} /> Blokdan chiqarish</> : <><Lock size={12} /> Bloklash</>}
-                        </button>
+                      {u.plan && u.plan !== 'free' ? (
+                        <span style={{ background: 'rgba(34,197,94,0.12)', color: 'var(--color-accent)', fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 999, textTransform: 'capitalize' }}>
+                          {u.plan}
+                        </span>
+                      ) : (
+                        <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>Free</span>
                       )}
+                    </td>
+                    <td style={{ padding: '10px 16px' }}>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        {!isMe && (
+                          <button onClick={() => handleBlock(u.uid, u.blocked)}
+                            style={{ background: 'none', border: `1px solid ${u.blocked ? 'var(--color-accent)' : 'var(--color-danger)'}`, borderRadius: 8, padding: '5px 12px', cursor: 'pointer', color: u.blocked ? 'var(--color-accent)' : 'var(--color-danger)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
+                            {u.blocked ? <><Unlock size={12} /> Blokdan chiqarish</> : <><Lock size={12} /> Bloklash</>}
+                          </button>
+                        )}
+                        {u.plan && u.plan !== 'free' && (
+                          <button onClick={() => handleCancelSubscription(u.uid)}
+                            title="Obunani bekor qilish"
+                            style={{ background: 'none', border: '1px solid var(--color-amber)', borderRadius: 8, padding: '5px 12px', cursor: 'pointer', color: 'var(--color-amber)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
+                            <CalendarX size={12} /> Obunani bekor qilish
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )

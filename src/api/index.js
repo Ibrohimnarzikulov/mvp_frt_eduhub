@@ -72,6 +72,7 @@ export const api = {
   adminCreateUser:     (data)             => axiosInstance.post('/auth/admin/users/create/', data),
   adminUpdateUser:     (id, data)         => axiosInstance.post(`/auth/admin/users/${id}/update/`, data),
   adminBlockUser:      (id, action)       => axiosInstance.post(`/auth/admin/users/${id}/block/`, { action }),
+  adminCancelSubscription: (id)           => axiosInstance.post(`/auth/admin/users/${id}/cancel-subscription/`),
   adminGetPayments:    (status)           => axiosInstance.get('/payments/admin/', { params: { status: status || 'pending' } }),
   adminPaymentAction:  (id, action, note) => axiosInstance.post(`/payments/admin/${id}/action/`, { action, note }),
   adminGetLessonTest:  (lessonId)         => axiosInstance.get(`/courses/admin/lessons/${lessonId}/test/`),
