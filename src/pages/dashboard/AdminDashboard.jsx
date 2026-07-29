@@ -79,9 +79,9 @@ const AdminDashboard = () => {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <div>
           <h1 className="text-2xl md:text-5xl font-extrabold font-syne text-text mb-1">
-            🛡️ Admin Paneli
+            📊 Statistika paneli
           </h1>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>Platforma boshqaruv paneli</p>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>Platforma statistikasi va boshqaruv</p>
         </div>
 
         {/* Django admin — kurs, dars, fan va boshqa kontentni to'liq boshqarish uchun */}

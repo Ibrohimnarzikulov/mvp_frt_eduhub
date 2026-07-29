@@ -16,7 +16,7 @@ const tiers = [
   {
     id: 'month',
     name: '1 oy',
-    price: 2100,
+    price: 21000,
     color: 'var(--color-accent)',
     features: ['Barcha kurslar', 'Video darslar', 'Cheksiz testlar', 'Sertifikatlar'],
     badge: '🔥 MASHHUR',
