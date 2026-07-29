@@ -5,6 +5,7 @@ import { useApp } from '../context/AppContext'
 import { CheckCircle, Circle, Clock, ChevronRight, Play, Loader2, Lock } from 'lucide-react'
 import toast from 'react-hot-toast'
 import EmptyState from '../components/EmptyState'
+import PaymentModal from '../components/PaymentModal'
 
 const VideoLessons = () => {
   const { user }           = useAuth()
@@ -16,6 +17,7 @@ const VideoLessons = () => {
   const [activeLessonIdx, setActiveLessonIdx] = useState(0)
   const [actionLoading, setActionLoading] = useState(false)
   const [modalInfo, setModalInfo] = useState(null) // { type: 'limit'|'plan'|'test', message }
+  const [buyCourse, setBuyCourse] = useState(null)
 
   useEffect(() => {
     if (user) fetchCourses()
@@ -23,6 +25,7 @@ const VideoLessons = () => {
 
   // Backend dan kelgan kurslardan active kursni olish
   const course  = courses[activeCourse] || courses[0]
+  const locked  = course?.requiresPurchase && !course?.isPurchased
   const lesson  = course?.lessons?.[activeLessonIdx]
   const watched = watchedLessons || []
 
@@ -98,20 +101,41 @@ const VideoLessons = () => {
 
       {/* Course tabs */}
       <div style={{ display: 'flex', gap: 4, background: 'var(--color-surface)', borderRadius: 12, padding: 4, border: '1px solid var(--color-border)', width: 'fit-content', flexWrap: 'wrap' }}>
-        {courses.map((c, i) => (
-          <button key={c.id || i} onClick={() => setActiveCourse(i)} style={{
-            padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600,
-            border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
-            background: activeCourse === i ? 'var(--color-accent)' : 'transparent',
-            color: activeCourse === i ? '#fff' : 'var(--color-text-muted)',
-            transition: 'all 0.2s ease',
-          }}>
-            <span>{c.icon || '📘'}</span> {c.title}
-          </button>
-        ))}
+        {courses.map((c, i) => {
+          const tabLocked = c.requiresPurchase && !c.isPurchased
+          return (
+            <button key={c.id || i} onClick={() => setActiveCourse(i)} style={{
+              padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600,
+              border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
+              background: activeCourse === i ? 'var(--color-accent)' : 'transparent',
+              color: activeCourse === i ? '#fff' : 'var(--color-text-muted)',
+              transition: 'all 0.2s ease',
+            }}>
+              <span>{c.icon || '📘'}</span> {c.title}
+              {tabLocked && <Lock size={12} />}
+            </button>
+          )
+        })}
       </div>
 
-      {course && lesson ? (
+      {locked ? (
+        <div className="edu-card" style={{ textAlign: 'center', padding: 48 }}>
+          <Lock size={36} style={{ color: 'var(--color-amber)', marginBottom: 12 }} />
+          <p style={{ color: 'var(--color-text)', fontSize: 16, margin: '0 0 6px' }}>
+            Siz hali <strong>{course.title}</strong> kursini sotib olmadingiz
+          </p>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 14, marginBottom: 20 }}>
+            Kursni sotib oling, keyin video darslarni ko'ra olasiz.
+          </p>
+          <p style={{ fontFamily: 'Syne, sans-serif', fontSize: 26, fontWeight: 800, color: 'var(--color-text)', marginBottom: 20 }}>
+            {course.price?.toLocaleString()} <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--color-text-muted)' }}>so'm</span>
+          </p>
+          <button className="edu-btn edu-btn-accent" onClick={() => setBuyCourse(course)}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <Lock size={14} /> Kursni sotib olish
+          </button>
+        </div>
+      ) : course && lesson ? (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
           {/* Video player */}
           <div>
@@ -249,6 +273,16 @@ const VideoLessons = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {buyCourse && (
+        <PaymentModal
+          item={{ kind: 'course', courseId: buyCourse.id, name: buyCourse.title, price: buyCourse.price }}
+          onClose={() => {
+            setBuyCourse(null)
+            fetchCourses()
+          }}
+        />
       )}
     </div>
   )
