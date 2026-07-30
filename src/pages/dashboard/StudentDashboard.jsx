@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useApp } from '../../context/AppContext'
 import { useNavigate } from 'react-router-dom'
-import { ClipboardList, Play, Trophy, User, Loader2 } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { ClipboardList, Play, Trophy, User } from 'lucide-react'
 
 const getInitials = (name) => {
   if (!name) return '?'
@@ -30,119 +29,20 @@ const letterColor = (l) => {
 
 const StudentDashboard = () => {
   const { user } = useAuth()
-  const { allTests, myScores, watchedLessons, getStudentScores, getLetter, submitLessonTest } = useApp()
+  const { allTests, myScores, watchedLessons, getStudentScores, getLetter } = useApp()
   const navigate = useNavigate()
-  const [activeTest, setActiveTest] = useState(null)
-  const [answers, setAnswers] = useState({})
-  const [result, setResult] = useState(null)
-  const [submitting, setSubmitting] = useState(false)
 
   const quote    = QUOTES[Math.floor(Math.random() * QUOTES.length)]
   const scores   = getStudentScores(user?.uid)
   const watched  = watchedLessons || []
   const avgScore = scores.length ? Math.round(scores.reduce((s, x) => s + (x.score || 0), 0) / scores.length) : 0
 
-  // Bugungi sanadan oldingi testlar (max 3)
   const today = new Date().toISOString().split('T')[0]
   const availableTests = allTests
     .filter(t => !t.date || t.date <= today)
     .slice(0, 3)
 
-  // Foydalanuvchining trackiga mos birinchi kurs
-  const trackCourseMap = { 'Front-end': 'frontend', 'Back-end': 'backend', 'Mobile': 'mobile' }
-
-  const startTest = (test) => {
-    setActiveTest(test)
-    setAnswers({})
-    setResult(null)
-  }
-
-  const submitTest = async () => {
-    if (!activeTest) return
-    const questions = activeTest.questions || []
-    let correct = 0
-    questions.forEach((q, i) => { if (answers[i] === q.answer) correct++ })
-    const score = questions.length ? Math.round((correct / questions.length) * 100) : 0
-    const letter = getLetter(score)
-    setSubmitting(true)
-    // Backend ga yuborish
-    if (activeTest.id && !String(activeTest.id).startsWith('test_')) {
-      try {
-        await submitLessonTest(activeTest.id, answers)
-      } catch (e) {
-        // Backend xato bo'lsa ham, natijani ko'rsatamiz
-        console.warn('Test natijasi backend ga yuborilmadi:', e)
-      }
-    }
-    setSubmitting(false)
-    setResult({ score, letter, correct, total: questions.length })
-  }
-
   const todayUz = new Date().toLocaleDateString('uz-UZ', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
-
-  if (activeTest && !result) {
-    return (
-      <div className="space-y-6 fade-in" style={{ maxWidth: 640 }}>
-        <div>
-          <h1 style={{ fontFamily: 'Syne, sans-serif', fontSize: 22, color: 'var(--color-text)', marginBottom: 4 }}>
-            📝 {activeTest.title}
-          </h1>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 13 }}>{activeTest.questions?.length} ta savol</p>
-        </div>
-        {(activeTest.questions || []).map((q, qi) => (
-          <div key={qi} className="edu-card">
-            <p style={{ color: 'var(--color-text)', fontWeight: 600, marginBottom: 14, fontSize: 15 }}>
-              {qi + 1}. {q.q}
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {q.options.map((opt, oi) => (
-                <button key={oi} onClick={() => setAnswers(a => ({ ...a, [qi]: oi }))}
-                  style={{
-                    padding: '10px 14px', borderRadius: 10, textAlign: 'left', cursor: 'pointer',
-                    border: `2px solid ${answers[qi] === oi ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                    background: answers[qi] === oi ? 'rgba(34,197,94,0.1)' : 'var(--color-surface)',
-                    color: 'var(--color-text)', fontSize: 14, fontFamily: 'DM Sans', transition: 'all 0.15s',
-                  }}>
-                  {opt}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-        <div style={{ display: 'flex', gap: 12 }}>
-          <button className="edu-btn edu-btn-accent" onClick={submitTest} disabled={submitting} style={{ opacity: submitting ? 0.7 : 1 }}>
-            {submitting ? 'Yuborilmoqda...' : 'Yakunlash'}
-          </button>
-          <button className="edu-btn edu-btn-outline" onClick={() => setActiveTest(null)}>Bekor qilish</button>
-        </div>
-      </div>
-    )
-  }
-
-  if (result) {
-    const letter = getLetter(result.score)
-    return (
-      <div className="fade-in" style={{ maxWidth: 480, margin: '0 auto', textAlign: 'center' }}>
-        <div className="edu-card" style={{ padding: 40 }}>
-          <div style={{ fontSize: 64, marginBottom: 16 }}>
-            {result.score >= 86 ? '🎉' : result.score >= 70 ? '👍' : '📚'}
-          </div>
-          <h2 style={{ fontFamily: 'Syne', fontSize: 28, color: letterColor(letter), marginBottom: 8 }}>
-            {result.score}%
-          </h2>
-          <p style={{ color: 'var(--color-text)', fontSize: 18, fontWeight: 600, marginBottom: 6 }}>
-            Baho: <span style={{ color: letterColor(letter) }}>{letter}</span>
-          </p>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 14, marginBottom: 24 }}>
-            {result.correct} / {result.total} to'g'ri javob
-          </p>
-          <button className="edu-btn edu-btn-accent" onClick={() => { setActiveTest(null); setResult(null) }}>
-            Dashboardga qaytish
-          </button>
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className="space-y-8 fade-in">
@@ -255,7 +155,7 @@ const StudentDashboard = () => {
                       {done.score}% ✅
                     </span>
                   ) : (
-                    <button className="edu-btn edu-btn-accent" onClick={() => startTest(t)} style={{ fontSize: 12, padding: '6px 16px' }}>
+                    <button className="edu-btn edu-btn-accent" onClick={() => navigate(`/test/${t.id}`)} style={{ fontSize: 12, padding: '6px 16px' }}>
                       Boshlash
                     </button>
                   )}

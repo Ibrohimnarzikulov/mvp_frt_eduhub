@@ -22,6 +22,7 @@ import TeacherDashboard from './pages/dashboard/TeacherDashboard'
 import StudentDashboard from './pages/dashboard/StudentDashboard'
 import CreateTeacher    from './pages/dashboard/CreateTeacher'
 import AdminPayments    from './pages/dashboard/AdminPayments'
+import TestPage         from './pages/TestPage'
 
 // Role-based /dashboard redirect
 const DashboardRedirect = () => {
@@ -38,6 +39,9 @@ const AppRoutes = () => (
     <Route path="/"        element={<Landing />} />
     <Route path="/login"   element={<Login />}   />
     <Route path="/register" element={<Register />} />
+
+    {/* Full-screen test page (outside layout) */}
+    <Route path="/test/:testId" element={<ProtectedRoute><TestPage /></ProtectedRoute>} />
 
     {/* Role redirect */}
     <Route path="/dashboard" element={<ProtectedRoute><DashboardRedirect /></ProtectedRoute>} />
