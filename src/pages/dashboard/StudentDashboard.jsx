@@ -3,14 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useApp } from '../../context/AppContext'
 import { useNavigate } from 'react-router-dom'
 import { ClipboardList, Play, Trophy, User } from 'lucide-react'
-
-const getInitials = (name) => {
-  if (!name) return '?'
-  const parts = name.trim().split(' ')
-  return parts.length >= 2
-    ? parts[0][0].toUpperCase() + parts[1][0].toUpperCase()
-    : name.slice(0, 2).toUpperCase()
-}
+import Avatar from '../../components/Avatar'
 
 const QUOTES = [
   "Har bir dars — kelajakka bir qadam. 🚀",
@@ -50,14 +43,8 @@ const StudentDashboard = () => {
       <div className="edu-card" style={{ background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-surface) 100%)', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: -40, right: -40, width: 180, height: 180, background: 'rgba(34,197,94,0.05)', borderRadius: '50%' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
-          <div style={{
-            width: 64, height: 64, borderRadius: 16, flexShrink: 0,
-            background: 'linear-gradient(135deg, var(--color-accent), #15803d)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 22, fontWeight: 800, color: '#fff', fontFamily: 'Syne',
-          }}>
-            {getInitials(user?.fullName)}
-          </div>
+          <Avatar src={user?.avatarUrl} name={user?.fullName || user?.username} size={64}
+            bg="linear-gradient(135deg, var(--color-accent), #15803d)" />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
               <h1 className="text-xl md:text-3xl font-extrabold font-syne text-text m-0">

@@ -1,14 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useApp } from '../context/AppContext'
-
-const getInitials = (name) => {
-  if (!name) return '?'
-  const parts = name.trim().split(' ')
-  return parts.length >= 2
-    ? parts[0][0].toUpperCase() + parts[1][0].toUpperCase()
-    : name.slice(0, 2).toUpperCase()
-}
+import Avatar from '../components/Avatar'
 
 const medalColors = { 0: '#FFD700', 1: '#C0C0C0', 2: '#CD7F32' }
 const medalLabels = { 0: '🥇', 1: '🥈', 2: '🥉' }
@@ -33,6 +26,7 @@ const Leaderboard = () => {
       uid: u.uid || String(u.id),
       username: u.username,
       fullName: u.fullName || u.full_name,
+      avatarUrl: u.avatarUrl || u.avatar_url,
       role: u.role,
       avg: Number(u.avg_score ?? u.avg ?? 0),
       testCount: Number(u.test_count ?? u.testCount ?? 0),
@@ -81,14 +75,10 @@ const Leaderboard = () => {
             return (
               <div key={u.uid} className="text-center min-w-[90px] md:w-32 flex-shrink-0">
                 <div style={{ fontSize: 28, marginBottom: 6 }}>{medalLabels[pos]}</div>
-                <div style={{
-                  width: 52, height: 52, borderRadius: '50%', margin: '0 auto 8px',
-                  background: medalColors[pos] + '33',
-                  border: `3px solid ${medalColors[pos]}`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 18, fontWeight: 800, color: medalColors[pos], fontFamily: 'Syne',
-                }}>
-                  {getInitials(u.fullName)}
+                <div style={{ margin: '0 auto 8px', width: 52 }}>
+                  <Avatar src={u.avatarUrl} name={u.fullName || u.username} size={52}
+                    bg={medalColors[pos] + '33'} color={medalColors[pos]}
+                    style={{ border: `3px solid ${medalColors[pos]}` }} />
                 </div>
                 <p style={{ margin: '0 0 2px', fontFamily: 'Syne', fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
                   {u.fullName?.split(' ')[0] || u.username}
@@ -143,15 +133,10 @@ const Leaderboard = () => {
                     </td>
                     <td style={{ padding: '12px 16px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <div style={{
-                          width: 34, height: 34, borderRadius: '50%',
-                          background: isMe ? 'var(--color-accent)' : 'var(--color-primary)',
-                          border: `2px solid ${isMe ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 12, fontWeight: 700, color: isMe ? '#fff' : 'var(--color-accent)',
-                        }}>
-                          {getInitials(u.fullName)}
-                        </div>
+                        <Avatar src={u.avatarUrl} name={u.fullName || u.username} size={34}
+                          bg={isMe ? 'var(--color-accent)' : 'var(--color-primary)'}
+                          color={isMe ? '#fff' : 'var(--color-accent)'}
+                          style={{ border: `2px solid ${isMe ? 'var(--color-accent)' : 'var(--color-border)'}` }} />
                         <div>
                           <p style={{ margin: 0, fontWeight: isMe ? 700 : 500, color: 'var(--color-text)', fontSize: 13 }}>
                             {u.fullName || u.username} {isMe && '(Siz)'}

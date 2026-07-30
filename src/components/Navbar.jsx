@@ -3,14 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { Sun, Moon, LogOut, User } from 'lucide-react'
-
-const getInitials = (name) => {
-  if (!name) return '?'
-  const parts = name.trim().split(' ')
-  return parts.length >= 2
-    ? parts[0][0].toUpperCase() + parts[1][0].toUpperCase()
-    : name.slice(0, 2).toUpperCase()
-}
+import Avatar from './Avatar'
 
 const roleLabel = (role) => {
   if (role === 'admin')   return 'Admin'
@@ -81,16 +74,7 @@ const Navbar = ({ pageTitle }) => {
           onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--color-accent)' }}
           onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--color-border)' }}
         >
-          <div style={{
-            width: 28, height: 28,
-            background: 'var(--color-accent)',
-            borderRadius: '50%',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 11, fontWeight: 700, color: '#fff', fontFamily: 'DM Sans, sans-serif',
-            flexShrink: 0,
-          }}>
-            {getInitials(user?.fullName)}
-          </div>
+          <Avatar src={user?.avatarUrl} name={user?.fullName || user?.username} size={28} />
           <div style={{ textAlign: 'left' }} className="hidden md:block">
             <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--color-text)', lineHeight: 1.2 }}>
               {user?.fullName || user?.username || '—'}
